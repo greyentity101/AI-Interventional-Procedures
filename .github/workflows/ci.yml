@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependency
+        run: pip install markdown
+
+      - name: Syntax check build script
+        run: python -m py_compile md2paper.py
+
+      - name: Rebuild paper HTML from source
+        run: |
+          mkdir -p build
+          python md2paper.py --in AI_Interventional_Procedures_Paper.md \
+            --out build/AI_Interventional_Procedures_Paper.html --template academic
+
+      - name: Verify output produced
+        run: test -s build/AI_Interventional_Procedures_Paper.html && grep -qi "interventional" build/AI_Interventional_Procedures_Paper.html
